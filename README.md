@@ -1,6 +1,31 @@
-# Claude Desktop - Clean Reinstall Script
+# Claude Desktop - Clean Reinstall
 
-**A PowerShell script to completely remove and reinstall Claude Desktop on Windows, fixing Cowork virtualization issues.**
+**A Windows app and PowerShell script to completely remove and reinstall Claude Desktop, fixing Cowork virtualization issues.**
+
+Use whichever you prefer. The app has the script built in and runs the same steps. This is a community project and isn't made or endorsed by Anthropic.
+
+## 🪟 The App
+
+**[Download ClaudeCleanReinstall.exe](https://github.com/kbaker827/claude-clean-reinstall/releases/latest/download/ClaudeCleanReinstall.exe)** - one file, nothing to install.
+
+![The app after a reinstall](docs/images/app.png)
+
+1. Open the file and approve the administrator prompt.
+2. Choose whether to reinstall the latest version, use an installer you already downloaded, or only remove Claude.
+3. Select **Start**. The app turns on the virtualization features Cowork needs if they're off, gets the installer, then asks before it removes anything.
+
+When it ends, you can copy or save the log, or open the folder with your backed-up settings.
+
+- **Windows may warn you.** The file isn't code-signed, so SmartScreen can say "Windows protected your PC" and the administrator prompt shows an unknown publisher. Each release lists the file's SHA-256 so you can check it: `Get-FileHash .\ClaudeCleanReinstall.exe`.
+- **It needs** Windows 10 version 2004+ or Windows 11. Everything else it uses is part of Windows.
+- **Use your own account.** If you approve the prompt with a *different* admin account, only that account's Claude data is cleaned up. The app warns you first.
+
+## 🆕 What's New
+
+### App 1.0.0
+
+- First version of the app.
+- Script: an error from `bcdedit` or `sc` no longer stops the run halfway in the app or PowerShell ISE.
 
 ## 🎯 What It Does
 
@@ -19,7 +44,7 @@ This script performs a complete clean reinstall of Claude Desktop with special a
 - ✅ **Verifies the installer** - Refuses to run it unless it has a valid Anthropic signature
 - ✅ **Safe to run via `irm | iex`** - Never closes your PowerShell window
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Script)
 
 ### Prerequisites
 
@@ -268,13 +293,21 @@ Then **restart** and re-run the script.
 | File | Description |
 |------|-------------|
 | `Reset-ClaudeDesktop.ps1` | Main PowerShell script |
+| `gui/src` | The Windows app (C#). It has the script built in |
+| `gui/tests` | Tests for the app, including full runs of the script with every system command faked |
 | `PSScriptAnalyzerSettings.psd1` | Lint settings used by CI |
 | `tests/Reset-ClaudeDesktop.Tests.ps1` | Pester tests for the helper functions (`Invoke-Pester ./tests`) |
 | `README.md` | This documentation |
 
 ## 🤝 Contributing
 
-Found an issue or have an improvement? Open an issue or PR! CI runs PSScriptAnalyzer, a Windows PowerShell 5.1 parse check and the Pester tests on every push.
+Found an issue or have an improvement? Open an issue or PR! CI runs PSScriptAnalyzer, a Windows PowerShell 5.1 parse check, the Pester tests and the app's tests on every push.
+
+To build the app yourself, install the [.NET SDK](https://dotnet.microsoft.com/download) and run:
+
+```powershell
+dotnet build gui/src -c Release
+```
 
 ## 📄 License
 

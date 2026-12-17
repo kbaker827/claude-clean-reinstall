@@ -38,3 +38,33 @@ jobs:
           $config.Run.Exit = $true
           $config.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $config
+
+  gui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the GUI tests
+        run: dotnet test gui/tests -c Release
+
+      - name: Build the app
+        run: dotnet build gui/src -c Release -o out
+
+      - name: Check that the app opens
+        shell: pwsh
+        run: |
+          $app = Start-Process ./out/ClaudeCleanReinstall.exe -PassThru
+          for ($i = 0; $i -lt 30 -and -not $app.HasExited -and $app.MainWindowTitle -notlike 'Claude Clean Reinstall*'; $i++) {
+            Start-Sleep -Seconds 1
+            $app.Refresh()
+          }
+          "Window title: $($app.MainWindowTitle)"
+          if ($app.HasExited -or $app.MainWindowTitle -notlike 'Claude Clean Reinstall*') { exit 1 }
+          Stop-Process -InputObject $app
+          (Get-FileHash ./out/ClaudeCleanReinstall.exe -Algorithm SHA256).Hash
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClaudeCleanReinstall
+          path: out/ClaudeCleanReinstall.exe
+          if-no-files-found: error

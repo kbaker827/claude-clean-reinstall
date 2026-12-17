@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>ClaudeCleanReinstall</AssemblyName>
+    <RootNamespace>ClaudeCleanReinstall</RootNamespace>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) 2026 goofoo. MIT License.</Copyright>
+    <Product>Claude Clean Reinstall</Product>
+    <AssemblyTitle>Claude Clean Reinstall</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- Compile-time only. Windows PowerShell 5.1 itself is part of Windows. -->
+    <PackageReference Include="Microsoft.PowerShell.5.1.ReferenceAssemblies" Version="1.0.0" PrivateAssets="all" ExcludeAssets="runtime" />
+    <EmbeddedResource Include="..\assets\icon.ico" LogicalName="icon.ico" />
+    <!-- The GUI runs this exact script, so there is only one copy of the logic. -->
+    <EmbeddedResource Include="..\..\Reset-ClaudeDesktop.ps1" LogicalName="Reset-ClaudeDesktop.ps1" />
+    <InternalsVisibleTo Include="ClaudeCleanReinstall.Tests" />
+  </ItemGroup>
+</Project>

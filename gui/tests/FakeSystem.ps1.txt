@@ -1,0 +1,60 @@
+# Test-only stand-ins for every command the reset script uses to look at or change the PC.
+# ScriptFlowTests inserts this into the real script, so the tests can run all of it safely.
+# CCR_TEST_ROOT is an empty temp folder and CCR_TEST_SCENARIO picks what goes wrong.
+
+$env:APPDATA = Join-Path $env:CCR_TEST_ROOT 'Roaming'
+$env:LOCALAPPDATA = Join-Path $env:CCR_TEST_ROOT 'Local'
+$env:TEMP = $env:CCR_TEST_ROOT
+
+function Test-IsAdministrator { $env:CCR_TEST_SCENARIO -ne 'notadmin' }
+function Test-IsRunningInsideClaude { $false }
+function Get-CimInstance { [pscustomobject]@{ UserName = $null; HypervisorPresent = $true; VirtualizationFirmwareEnabled = $true } }
+function Get-WindowsOptionalFeature {
+    [pscustomobject]@{ State = if ($env:CCR_TEST_SCENARIO -eq 'reboot') { 'Disabled' } else { 'Enabled' } }
+}
+function Enable-WindowsOptionalFeature { [pscustomobject]@{ RestartNeeded = $true } }
+function bcdedit.exe {
+    if ($args[0] -eq '/enum') {
+        if ($env:CCR_TEST_SCENARIO -eq 'nativeerror') { 'hypervisorlaunchtype    Off' }
+        & "$env:SystemRoot\System32\cmd.exe" /c exit 0
+    }
+    else { & "$env:SystemRoot\System32\cmd.exe" /c 'echo access denied 1>&2 & exit 5' }
+}
+function sc.exe { & "$env:SystemRoot\System32\cmd.exe" /c 'echo access denied 1>&2 & exit 5' }
+function Restart-Computer { Write-Host 'FAKE restart' }
+function Invoke-WebRequest { param($Uri, $OutFile, [switch]$UseBasicParsing) Set-Content -LiteralPath $OutFile -Value $Uri }
+function Get-AuthenticodeSignature {
+    param($FilePath)
+    $certificate = [pscustomobject]@{}
+    $certificate | Add-Member -MemberType ScriptMethod -Name GetNameInfo -Value { 'Anthropic, PBC' }
+    $status = if ($env:CCR_TEST_SCENARIO -eq 'badsignature') { 'HashMismatch' } else { 'Valid' }
+    [pscustomobject]@{ Status = $status; SignerCertificate = $certificate }
+}
+function Get-AppxPackage { [pscustomobject]@{ PackageFamilyName = 'Claude_pzs8sxrjxfjjc'; PackageFullName = 'Claude_fake'; Version = '1.2.3.4' } }
+function Remove-AppxPackage {
+    param($Package)
+    if ($env:CCR_TEST_SCENARIO -eq 'warning') { throw 'package is busy' }
+    Write-Host "FAKE remove $Package"
+}
+function Get-AppxProvisionedPackage { }
+function Remove-AppxProvisionedPackage { }
+function Get-Process { }
+function Stop-Process { }
+function Get-Service { if ($env:CCR_TEST_SCENARIO -eq 'nativeerror') { [pscustomobject]@{ Status = 'Stopped' } } }
+function Stop-Service { }
+function Start-Sleep { }
+function Get-ItemProperty { }
+function Get-ChildItem { }
+function Start-Process {
+    param($FilePath, $ArgumentList, [switch]$PassThru, [switch]$Wait)
+    Write-Host "FAKE start $FilePath"
+    $process = [pscustomobject]@{ Handle = 1; ExitCode = if ($env:CCR_TEST_SCENARIO -eq 'installfail') { 5 } else { 0 } }
+    $process | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { }
+    $process
+}
+function Remove-Item {
+    [CmdletBinding()] param($LiteralPath, [switch]$Recurse, [switch]$Force)
+    $fullPath = [IO.Path]::GetFullPath($LiteralPath)
+    if (-not $fullPath.StartsWith($env:CCR_TEST_ROOT + '\')) { throw "The test tried to delete $LiteralPath" }
+    Microsoft.PowerShell.Management\Remove-Item -LiteralPath $LiteralPath -Recurse:$Recurse -Force:$Force
+}

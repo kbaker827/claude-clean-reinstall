@@ -1,2 +1,6 @@
 *.ps1  text eol=crlf
 *.psd1 text eol=crlf
+*.cs     text eol=crlf
+*.csproj text eol=crlf
+*.ico    binary
+*.png    binary
