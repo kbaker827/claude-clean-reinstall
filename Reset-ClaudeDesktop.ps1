@@ -417,7 +417,11 @@ function Invoke-ClaudeReset {
     catch { $bcd = $null }
     if ($LASTEXITCODE -eq 0 -and $bcd -and ($bcd | Select-String -Pattern '^\s*hypervisorlaunchtype\s+Off\b' -Quiet)) {
         Write-Warn 'Windows hypervisor is set to not launch at boot (hypervisorlaunchtype = Off) - fixing...'
-        & bcdedit.exe /set '{current}' hypervisorlaunchtype auto | Out-Null
+        # Outside a console window (the app, PowerShell ISE), error text from a native command
+        # would stop the script under 'Stop', so only its exit code is checked.
+        $ErrorActionPreference = 'Continue'
+        & bcdedit.exe /set '{current}' hypervisorlaunchtype auto 2>&1 | Out-Null
+        $ErrorActionPreference = 'Stop'
         if ($LASTEXITCODE -eq 0) {
             Write-OK 'hypervisorlaunchtype set to Auto'
             $rebootNeeded = $true
@@ -590,7 +594,9 @@ function Invoke-ClaudeReset {
     # Normally removed along with the package; delete it if it was left behind.
     if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) {
         Stop-Service -Name $serviceName -Force -ErrorAction SilentlyContinue
-        & sc.exe delete $serviceName | Out-Null
+        $ErrorActionPreference = 'Continue'   # see the bcdedit call above
+        & sc.exe delete $serviceName 2>&1 | Out-Null
+        $ErrorActionPreference = 'Stop'
         if ($LASTEXITCODE -eq 0) {
             Write-OK "Removed leftover $serviceName"
         }
