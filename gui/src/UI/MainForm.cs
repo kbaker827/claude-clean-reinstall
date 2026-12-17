@@ -54,7 +54,7 @@ namespace ClaudeCleanReinstall.UI
             AutoScaleDimensions = new SizeF(96, 96);
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(1060, 640);
-            MinimumSize = new Size(900, 640);
+            MinimumSize = new Size(900, 690);
             StartPosition = FormStartPosition.CenterScreen;
             BuildLayout();
 
