@@ -1,5 +1,7 @@
 # Claude Desktop - Clean Reinstall
 
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/goofoo)
+
 **A Windows app and PowerShell script to completely remove and reinstall Claude Desktop, fixing Cowork virtualization issues.**
 
 Use whichever you prefer. The app has the script built in and runs the same steps. This is a community project and isn't made or endorsed by Anthropic.
